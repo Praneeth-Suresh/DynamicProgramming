@@ -14,7 +14,7 @@
 
 \setbeamertemplate{title page}{
 \begin{minipage}[b][\textheight]{\textwidth}
-	\ifx\inserttitlegraphic\@empty\else\usebeamertemplate*{title graphic}\fi
+	\ifx\inserttitlegraphic\@empty\else\inserttitlegraphic\par\fi
 	\vfill%
 	\ifx\inserttitle\@empty\else\usebeamertemplate*{title}\fi
 	\ifx\insertsubtitle\@empty\else\usebeamertemplate*{subtitle}\fi

@@ -1,13 +1,41 @@
-\section{Dynamic Programming from First Principles}
+\section{Dynamic Programming 101}
 
-\begin{frame}{Calibration}
-	\audience[Show of hands]{%
-		\begin{enumerate}
-			\item Have you implemented the convex hull trick or a Li Chao tree?
-			\item Can you state the Bellman optimality equation from memory?
-			\item Is Dijkstra's algorithm a dynamic program?
-		\end{enumerate}
-	}
+\begin{frame}{A motivating problem: minimum edit script}
+	Turn one version of a file into another.
+
+	\begin{itemize}
+		\item Delete, insert, or replace a token.
+		\item Each edit costs 1; keeping a token costs 0.
+		\item Find the cheapest sequence of edits.
+	\end{itemize}
+
+	\seprule
+
+	\texttt{flaw} $\to$ \texttt{law} $\to$ \texttt{lawn} \quad (cost 2)
+\end{frame}
+
+\begin{frame}{Notation: sets and pairs}
+	\[
+		A=\{0,1\},\quad B=\{a,b\},\quad
+		A\times B=\{(0,a),(0,b),(1,a),(1,b)\}.
+	\]
+	\begin{itemize}
+		\item $a\in B$: $a$ belongs to $B$; $|B|=2$: its size.
+		\item $A\times B$: all \emph{ordered} pairs, first from $A$, then from $B$.
+		\item $\{i\in\mathbb{Z}:0\le i\le m\}$: integers $i$ satisfying the condition.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Notation: sequences and prefixes}
+	For an alphabet $\Sigma=\{a,b\}$, write pairs of tokens as strings:
+	\[
+		\Sigma^2=\Sigma\times\Sigma=\{aa,ab,ba,bb\},\qquad
+		x=(x_1,\dots,x_m)\in\Sigma^m.
+	\]
+	\begin{itemize}
+		\item $x_i$: the $i$th token; $x_{1..i}=(x_1,\dots,x_i)$: its first $i$ tokens.
+		\item $x_{1..0}=\varepsilon$: the empty sequence.
+	\end{itemize}
 \end{frame}
 
 \begin{frame}{A motivating problem: minimum edit script}
@@ -23,6 +51,126 @@
 	\seprule
 
 	Goal: the minimum total cost $\mathrm{ED}(x,y)$, and an optimal script.
+\end{frame}
+
+\begin{frame}{Notation: subsets and functions}
+	For $A=\{1,2,3\}$ and $B=\{2,3,4\}$:
+	\[
+		A\cap B=\{2,3\},\quad A\cup B=\{1,2,3,4\},\quad A\setminus B=\{1\}.
+	\]
+	\begin{itemize}
+		\item $S\subseteq A$: every element of $S$ is in $A$; $\emptyset$: the empty set.
+		\item $f:A\to B$: $f$ maps each element of $A$ to an element of $B$.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Notation: sums and choices}
+	For $a_1=3$, $a_2=1$, $a_3=1$:
+	\[
+		\sum_{i=1}^{3}a_i=5,\qquad
+		\min_i a_i=1,\qquad \argmin_i a_i=\{2,3\}.
+	\]
+	\begin{itemize}
+		\item $\min$ gives the best \emph{value}; $\argmin$ gives the choices achieving it. Likewise for $\max$ and $\argmax$.
+		\item $\indic{a_i=1}$ is $1$ when the condition holds, and $0$ otherwise.
+		\item $\lceil 2.4\rceil=3$: round up to an integer.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Notation: graphs and paths}
+	A directed graph $G=(V,E)$ has vertices $V$ and directed edges $E\subseteq V\times V$.
+	\[
+	\begin{tikzpicture}[baseline=(current bounding box.center),node distance=2.5cm]
+		\node[st,label=below:$s$] (s) {};
+		\node[st,label=below:$u$,right=of s] (u) {};
+		\node[st,label=below:$t$,right=of u] (t) {};
+		\draw[e] (s) -- node[above] {$2$} (u);
+		\draw[e] (u) -- node[above] {$1$} (t);
+	\end{tikzpicture}
+	\]
+	Path $s\to u\to t$: total edge weight $2+1=3$.
+\end{frame}
+
+\begin{frame}{Notation: probability and expectation}
+	If $X$ is $1$ with probability $0.8$ and $0$ otherwise:
+	\[
+		P(X=1)=0.8,\qquad \mathbb{E}[X]=0.8\cdot1+0.2\cdot0=0.8.
+	\]
+	\begin{itemize}
+		\item $P(X=x\mid Y=y)$: probability of $X=x$, given $Y=y$.
+		\item $\mathbb{E}[X\mid Y=y]$: average of $X$ under that condition.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Notation: growth and distance}
+	\begin{itemize}
+		\item $O(g(n))$: grows at most as fast as a constant multiple of $g(n)$ eventually.
+		\item $\Theta(g(n))$: bounded above and below by positive multiples of $g(n)$ eventually.
+		\item $\supnorm{V-U}=\max_s |V(s)-U(s)|$: largest difference over states.
+		\item $\infty$: infinity; used for an unreachable state or an unbounded horizon.
+	\end{itemize}
+\end{frame}
+
+% Successive frames use a fixed drawing area and add to the same picture.
+\newcommand{\editstatespicture}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+	\path[use as bounding box] (-0.8,-2.25) rectangle (11,2.0);
+	\node[st,label=below:{$(0,0)$}] (s) at (0,0) {};
+	\node[st,label=above:{$(1,0)$}] (a) at (3,1.15) {};
+	\node[st,label=below:{$(2,1)$}] (c) at (6,0) {};
+	\draw[e] (s) -- node[above,sloped,font=\scriptsize] {delete f: 1} (a);
+	\draw[e] (a) -- node[above,sloped,font=\scriptsize] {match l: 0} (c);
+	\ifnum#1>1
+		\node[st,label=below:{$(1,1)$}] (b) at (3,-1.15) {};
+		\draw[e] (s) -- node[below,sloped,font=\scriptsize] {replace f by l: 1} (b);
+		\draw[e] (b) -- node[below,sloped,font=\scriptsize] {delete l: 1} (c);
+	\fi
+	\ifnum#1>2
+		\node[st,label=below:{$(4,4)$}] (t) at (10,0) {};
+		\draw[e] (c) -- node[above,font=\scriptsize,align=center] {match a, w;\\insert n: 1} (t);
+	\fi
+	\ifnum#1>3
+		\draw[hl] (s) -- (a);
+		\draw[hl] (a) -- (c);
+		\draw[hl] (c) -- (t);
+	\fi
+\end{tikzpicture}%
+}
+
+\begin{frame}{Remember progress, not the whole script}
+	\centering
+	\texttt{flaw} $\to$ \texttt{lawn}: one way to process the first two tokens.
+
+	\editstatespicture{1}
+
+	$(2,1)$: processed \texttt{fl}, produced \texttt{l}; cost so far $1$.
+\end{frame}
+
+\begin{frame}{Different scripts, same progress}
+	\centering
+	\texttt{flaw} $\to$ \texttt{lawn}: another way to reach the same progress.
+
+	\editstatespicture{2}
+
+	Both paths reach $(2,1)$; their costs so far are $1$ and $2$.
+\end{frame}
+
+\begin{frame}{The remaining work is shared}
+	\centering
+	\texttt{flaw} $\to$ \texttt{lawn}: continue from the shared progress.
+
+	\editstatespicture{3}
+
+	From $(2,1)$, transform the remaining \texttt{aw} into \texttt{awn}.
+\end{frame}
+
+\begin{frame}{Keep the cheapest way to each state}
+	\centering
+	\texttt{flaw} $\to$ \texttt{lawn}: reuse the cheaper partial solution.
+
+	\editstatespicture{4}
+
+	Same remaining work: keep cost $1$, discard cost $2$; total cost $2$.
 \end{frame}
 
 \begin{frame}{State spaces}
