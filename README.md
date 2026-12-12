@@ -10,8 +10,14 @@ The slides are designed to be **discursive**: every few slides contain an audien
 element (poll, vote, predict, discuss, or pair), and the case studies ask the room to judge
 candidate solutions before the answer is revealed.
 
-# Contents
+## Explore the workshop
 
+- [Read the presenter's guide](WORKSHOP_GUIDE.md) for the lesson outline, audience prompts, and worked
+  answers in Markdown. No LaTeX installation is required to read it.
+- [View the current deck](presentation_%28usable%29.pdf), [browse the slide source](presentation.tex),
+  or [build the PDF](#building).
+
+## Contents
 
 | File                          | Purpose                                                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -27,11 +33,10 @@ candidate solutions before the answer is revealed.
 
 The deck has 129 numbered slides plus section dividers and a short appendix (references
 and a backup slide). Each slide is a single page: questions sit on their own slides with the
-answer on the next one, and spoken material lives in `WORKSHOP_GUIDE.md`. The earlier, denser
-version of the deck is kept as `presentation_audience.pdf`. Suggested running time is about
-3 hours with discussion.
+answer on the next one, and spoken material lives in `WORKSHOP_GUIDE.md`. Suggested running time is
+about 3 hours with discussion.
 
-# Structure of the workshop
+## Structure of the workshop
 
 1. **Dynamic Programming 101.** Introduces the notation used throughout the workshop and the
    *state space* of a problem, and shows that when it forms a directed acyclic graph (DAG),
@@ -44,7 +49,7 @@ version of the deck is kept as `presentation_audience.pdf`. Suggested running ti
    with suggested solutions the audience judges:
    - *Split Array Largest Sum* — a false positive (DP is correct but inefficient);
    - *Maximum weight independent set on a tree* — a genuine DP;
-   - *Minimum Initial Energy to Finish Tasks* — a false positive (no compact sufficient state).
+   - *Minimum Initial Energy to Finish Tasks* — a greedy ordering case study, not a good use of DP.
 3. **Going Faster.** Two techniques: changing the recurrence (the convex hull trick) and changing
    the compute order (a DP-plus-bitmask / broken-profile approach).
 4. **Beyond Programming Problems.** Reinforcement learning as a Markov decision process, solved via
@@ -56,7 +61,7 @@ version of the deck is kept as `presentation_audience.pdf`. Suggested running ti
 Throughout, every solution to a DP problem is presented as a **recurrence**, in mathematical form,
 never as code.
 
-# Requirements
+## Requirements
 
 The canonical build uses **LuaLaTeX** with the [metropolis theme](https://ctan.org/pkg/beamertheme-metropolis),
 the packages imported by `presentation.tex`, and the [Fira fonts](https://github.com/mozilla/Fira).
@@ -64,12 +69,13 @@ Alternatively, [Tectonic](https://tectonic-typesetting.github.io/book/latest/ins
 the deck without a full LaTeX installation. Tectonic downloads its TeX support files on first use,
 so that initial build needs an internet connection.
 
-# Building
+## Building
 
 Run these commands from the repository root. Both build methods write `presentation.pdf` there;
-they do not touch the frozen `presentation_audience.pdf`.
+the tracked `presentation_(usable).pdf` is not overwritten. If you have the frozen earlier version
+`presentation_audience.pdf`, leave it unchanged.
 
-## This system: Tectonic
+### This system: Tectonic
 
 This system has Tectonic, Fira fonts, and `mutool` installed, but does not currently have
 `lualatex`. Build and keep the log for checking warnings:
@@ -82,7 +88,7 @@ Tectonic runs TeX again as needed to settle references. Its output is suitable f
 spacing may differ slightly from the canonical LuaLaTeX build. If sharing or committing a
 Tectonic-built PDF as the official deck, say how it was built.
 
-## First-time setup on Linux
+### First-time setup on Linux
 
 1. Install [Tectonic](https://tectonic-typesetting.github.io/book/latest/installation/) using the
    method for your platform. A prebuilt binary can be installed without root.
@@ -120,17 +126,24 @@ Tectonic-built PDF as the official deck, say how it was built.
 
 4. Return to the repository root and run `tectonic --keep-logs presentation.tex` as above.
 
-## Canonical LuaLaTeX build
+### Canonical LuaLaTeX build
 
 Install a TeX distribution with LuaLaTeX, metropolis, and the packages used by the deck, plus the
 Fira fonts described above. From the repository root, run twice so the outline and numbering settle:
 
 ```bash
-lualatex presentation.tex
-lualatex presentation.tex
+lualatex -interaction=nonstopmode -halt-on-error presentation.tex
+lualatex -interaction=nonstopmode -halt-on-error presentation.tex
 ```
 
-## Check the PDF
+For a TeX Live container, if Docker and the required fonts are available:
+
+```bash
+docker run --rm -v "$PWD":/work -w /work texlive/texlive:latest \
+  sh -c "lualatex -interaction=nonstopmode -halt-on-error presentation.tex && lualatex -interaction=nonstopmode -halt-on-error presentation.tex"
+```
+
+### Check the PDF
 
 After either build, inspect `presentation.log` for errors and `Overfull \hbox` or
 `Overfull \vbox` warnings, and fix any overflow. Check the page count and render the slides to
@@ -146,7 +159,7 @@ Open the PNGs or arrange them in contact sheets and inspect them. The current de
 pages: 129 numbered slides, six unnumbered title/section pages, and three appendix pages. Remove
 the review images and build intermediates when finished.
 
-# Customising
+## Customising
 
 - **Title / author.** Edit `\title`, `\author`, `\institute`, and `\date` in `presentation.tex`.
 - **Logo.** Edit the `\titlegraphic{...}` line in `presentation.tex` and point it at your
@@ -162,7 +175,7 @@ the review images and build intermediates when finished.
 - **Question boxes.** Each question for the room is an `\audience[<title>]{<question>}` box defined
   in `setup-workshop.tex`, on a slide of its own. The title is optional and should name the topic.
 
-# Notes
+## Notes
 
 - The remarks about the LeetCode problems are from memory of their statements; verify the current
   statements and constraints before presenting if you intend to quote them.
@@ -171,7 +184,7 @@ the review images and build intermediates when finished.
 - The `mkbeamerpresentation.sh` helper from the original template copies only `presentation.tex`
   and the `setup-*.tex` files; it does not pick up the `content-*.tex` files added here.
 
-# License
+## License
 
 See [`LICENSE`](LICENSE). The template this is based on is a clean-and-simple beamer presentation
 template using the metropolis theme.
